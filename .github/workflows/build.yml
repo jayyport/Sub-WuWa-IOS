@@ -1,0 +1,29 @@
+name: Build IPA (stock iOS, no TrollStore)
+on: [workflow_dispatch]
+jobs:
+  ipa:
+    runs-on: macos-latest
+    env:
+      IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q wuwaid-ios-wq.zip
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-apple-ios }
+      - working-directory: wuwaid-ios-wq
+        run: npm install && npm run build
+      - working-directory: wuwaid-ios-wq/src-tauri
+        run: cargo build --release --target aarch64-apple-ios --bin wuwaidmobile --features tauri/custom-protocol
+      - working-directory: wuwaid-ios-wq
+        run: |
+          APP=Payload/WuwaID.app; mkdir -p $APP
+          cp src-tauri/target/aarch64-apple-ios/release/wuwaidmobile $APP/
+          cp Info.plist $APP/
+          cp src-tauri/icons/128x128@2x.png $APP/icon.png
+          zip -qry WuwaID-iOS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WuwaID-iOS-unsigned
+          path: wuwaid-ios-wq/WuwaID-iOS-unsigned.ipa
