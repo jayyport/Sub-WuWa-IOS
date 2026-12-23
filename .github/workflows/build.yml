@@ -15,7 +15,10 @@ jobs:
       - working-directory: wuwaid-ios-wq
         run: npm install && npm run build
       - working-directory: wuwaid-ios-wq/src-tauri
-        run: cargo build --release --target aarch64-apple-ios --bin wuwaidmobile --features tauri/custom-protocol
+      - run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      - run: cargo build --release --target aarch64-apple-ios --bin wuwaidmobile --features tauri/custom-protocol
+        working-directory: src-tauri
+      - run: cargo build --release --target aarch64-apple-ios --bin wuwaidmobile --features tauri/custom-protocol
       - working-directory: wuwaid-ios-wq
         run: |
           APP=Payload/WuwaID.app; mkdir -p $APP
